@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dishcraft — Recipe Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:    #FAF6EF;
+  --warm:     #FFF8EE;
+  --ink:      #18120A;
+  --olive:    #4E6030;
+  --olive-lt: #7A9248;
+  --terra:    #C4572A;
+  --terra-lt: #E07850;
+  --gold:     #C9992A;
+  --gold-lt:  #F0C55A;
+  --muted:    #8C7B68;
+  --border:   #E6DDD0;
+  --card:     #FFFFFF;
+  --shadow:   0 2px 20px rgba(24,18,10,.07);
+  --shadow-lg:0 12px 48px rgba(24,18,10,.15);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--cream)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ══════════════════ HEADER ══════════════════ */
+header{
+  background:var(--ink);height:68px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 24px rgba(0,0,0,.35);
+}
+.logo{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:var(--gold);letter-spacing:-0.5px}
+.logo span{color:rgba(250,246,239,.55);font-style:italic;font-weight:400}
+.head-right{display:flex;align-items:center;gap:12px}
+.btn{
+  padding:9px 20px;border-radius:8px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+  letter-spacing:.2px;transition:all .2s;
+}
+.btn-primary{background:var(--terra);color:#fff}
+.btn-primary:hover{background:var(--terra-lt);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:rgba(250,246,239,.7);border:1.5px solid rgba(255,255,255,.18)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ══════════════════ HERO ══════════════════ */
+.hero{
+  background:var(--ink);padding:72px 40px 90px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 80% at 20% 60%,rgba(196,87,42,.14) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 60% at 80% 30%,rgba(201,153,42,.1) 0%,transparent 55%);
+}
+.hero::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1' cy='1' r='1' fill='rgba(255,255,255,0.025)'/%3E%3C/svg%3E");
+}
+.hero-badge{
+  display:inline-block;background:rgba(201,153,42,.14);color:var(--gold-lt);
+  border:1px solid rgba(201,153,42,.3);padding:5px 16px;border-radius:100px;
+  font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;
+  margin-bottom:22px;position:relative;z-index:1;
+}
+.hero h1{
+  font-family:'Playfair Display',serif;font-size:clamp(38px,6vw,70px);
+  font-weight:900;color:var(--cream);line-height:1.08;margin-bottom:14px;
+  position:relative;z-index:1;
+}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p{
+  color:rgba(250,246,239,.55);font-size:17px;font-weight:300;line-height:1.75;
+  max-width:440px;margin:0 auto 36px;position:relative;z-index:1;
+}
+
+/* ── SEARCH BOX ── */
+.search-wrap{max-width:660px;margin:0 auto;position:relative;z-index:1}
+.search-box{
+  display:flex;background:var(--warm);border-radius:12px;overflow:hidden;
+  box-shadow:0 10px 40px rgba(0,0,0,.28);
+}
+.search-box input{
+  flex:1;padding:17px 22px;border:none;background:transparent;
+  font-family:'DM Sans',sans-serif;font-size:15px;color:var(--ink);outline:none;
+}
+.search-box input::placeholder{color:var(--muted)}
+.search-box button{
+  background:var(--terra);color:#fff;border:none;padding:0 26px;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;transition:background .2s;white-space:nowrap;
+}
+.search-box button:hover{background:var(--terra-lt)}
+
+/* INGREDIENT TAGS */
+.ing-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+.i-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(78,96,48,.22);border:1px solid rgba(78,96,48,.4);
+  color:var(--olive-lt);padding:5px 12px;border-radius:100px;
+  font-size:12px;font-weight:600;animation:popIn .25s ease;
+}
+.i-tag button{background:none;border:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;opacity:.7}
+.i-tag button:hover{opacity:1}
+
+/* ══════════════════ STATS BAR ══════════════════ */
+.stats-bar{
+  background:var(--warm);border-bottom:1px solid var(--border);
+  padding:12px 40px;display:flex;gap:28px;flex-wrap:wrap;
+}
+.stat{font-size:12.5px;color:var(--muted)}
+.stat b{color:var(--ink);font-weight:700}
+
+/* ══════════════════ FILTER BAR ══════════════════ */
+.filter-bar{
+  background:var(--warm);border-bottom:1px solid var(--border);
+  padding:14px 40px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+}
+.filter-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{
+  padding:6px 15px;border-radius:100px;border:1.5px solid var(--border);
+  background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;
+  font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;
+}
+.chip:hover,.chip.on{border-color:var(--terra);color:var(--terra);background:rgba(196,87,42,.07)}
+.divider{width:1px;height:24px;background:var(--border)}
+
+/* ══════════════════ MAIN ══════════════════ */
+.main{max-width:1300px;margin:0 auto;padding:44px 40px 80px}
+.grid-header{display:flex;align-items:baseline;gap:12px;margin-bottom:28px}
+.grid-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700}
+.grid-count{font-size:13px;color:var(--muted);font-weight:500}
+
+/* ── GRID ── */
+.recipe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:26px}
+
+.card{
+  background:var(--card);border-radius:18px;overflow:hidden;
+  box-shadow:var(--shadow);transition:all .28s ease;cursor:pointer;
+}
+.card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+
+.card-thumb{
+  height:190px;position:relative;display:flex;align-items:center;
+  justify-content:center;overflow:hidden;
+  background:linear-gradient(135deg,#F5EDE0,#EDE0CE);
+}
+.card-emoji{font-size:72px;transition:transform .4s ease;line-height:1}
+.card:hover .card-emoji{transform:scale(1.15) rotate(-5deg)}
+
+.cat-badge{
+  position:absolute;top:12px;left:12px;
+  background:var(--terra);color:#fff;
+  padding:3px 11px;border-radius:100px;font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.8px;
+}
+.match-badge{
+  position:absolute;top:12px;right:12px;
+  background:var(--olive);color:#fff;
+  padding:3px 11px;border-radius:100px;font-size:10px;font-weight:700;
+}
+
+.card-body{padding:18px 20px 20px}
+.card-title{
+  font-family:'Playfair Display',serif;font-size:19px;font-weight:700;
+  color:var(--ink);margin-bottom:6px;line-height:1.3;
+}
+.card-desc{
+  font-size:12.5px;color:var(--muted);line-height:1.65;margin-bottom:14px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.card-meta{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.meta{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:4px;font-weight:500}
+
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{
+  background:var(--cream);border:1px solid var(--border);
+  padding:3px 9px;border-radius:100px;font-size:10.5px;color:var(--muted);font-weight:500;
+}
+.pill.hit{
+  background:rgba(78,96,48,.1);border-color:rgba(78,96,48,.3);
+  color:var(--olive);font-weight:700;
+}
+
+/* ══════════════════ EMPTY STATE ══════════════════ */
+.empty{text-align:center;padding:80px 24px;color:var(--muted)}
+.empty-icon{font-size:60px;margin-bottom:18px}
+.empty h3{font-family:'Playfair Display',serif;font-size:22px;color:var(--ink);margin-bottom:8px}
+.empty p{font-size:14px;line-height:1.7;max-width:360px;margin:0 auto}
+
+/* ══════════════════ MODAL ══════════════════ */
+.overlay{
+  position:fixed;inset:0;background:rgba(24,18,10,.72);backdrop-filter:blur(5px);
+  z-index:500;display:flex;align-items:center;justify-content:center;
+  padding:20px;opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--warm);border-radius:22px;width:100%;max-width:740px;
+  max-height:92vh;overflow-y:auto;
+  box-shadow:0 40px 100px rgba(0,0,0,.3);
+  transform:translateY(24px) scale(.98);transition:transform .3s;
+}
+.overlay.open .modal{transform:none}
+
+.modal-hero{
+  height:220px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#F2E8D8,#E8D8C0);
+  position:relative;font-size:90px;border-radius:22px 22px 0 0;
+}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.8);
+  border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;color:var(--muted);transition:all .2s;
+}
+.modal-close:hover{background:var(--terra);color:#fff}
+
+.modal-body{padding:24px 32px 36px}
+.m-cuisine{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--terra);margin-bottom:6px;
+}
+.m-title{font-family:'Playfair Display',serif;font-size:34px;font-weight:900;line-height:1.15;margin-bottom:10px}
+.m-desc{font-size:14.5px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+.m-meta{
+  display:flex;gap:0;border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;margin-bottom:24px;
+}
+.m-meta-item{
+  flex:1;padding:14px 8px;text-align:center;
+  border-right:1px solid var(--border);background:var(--card);
+}
+.m-meta-item:last-child{border-right:none}
+.m-meta-item .v{font-size:20px;font-weight:800;color:var(--ink);display:block}
+.m-meta-item .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+
+.m-section{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;margin:22px 0 12px}
+
+.ing-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ing-row{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 12px;background:var(--cream);border-radius:8px;
+  font-size:13.5px;
+}
+.ing-row::before{content:'◆';color:var(--terra);font-size:7px;flex-shrink:0}
+.ing-row b{font-weight:600;margin-left:auto;color:var(--muted);font-size:12px}
+.ing-row.hit{background:rgba(78,96,48,.09);color:var(--olive)}
+.ing-row.hit::before{color:var(--olive)}
+
+.steps-list{list-style:none}
+.step{display:flex;gap:16px;margin-bottom:16px;align-items:flex-start}
+.step-n{
+  background:var(--terra);color:#fff;width:30px;height:30px;border-radius:50%;
+  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.step-t{font-size:14px;line-height:1.75;color:var(--ink);padding-top:5px}
+
+.m-actions{display:flex;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.btn-danger{background:rgba(196,87,42,.1);color:var(--terra);border:1.5px solid rgba(196,87,42,.2)}
+.btn-danger:hover{background:var(--terra);color:#fff;border-color:var(--terra)}
+
+/* ══════════════════ ADD RECIPE MODAL ══════════════════ */
+.form-wrap{padding:28px 32px 32px}
+.form-wrap h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;margin-bottom:22px}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.full{grid-column:1/-1}
+.flabel{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.finput,.fselect,.ftarea{
+  padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);
+  background:var(--cream);outline:none;transition:border-color .2s;
+}
+.finput:focus,.fselect:focus,.ftarea:focus{border-color:var(--terra)}
+.ftarea{resize:vertical;min-height:76px}
+.fselect{cursor:pointer}
+
+/* Dynamic ingredient/step rows */
+.dyn-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.dyn-row .finput{flex:1}
+.dyn-row .qty{width:100px}
+.icon-btn{
+  width:34px;height:34px;border-radius:8px;border:1.5px solid var(--border);
+  background:transparent;cursor:pointer;font-size:18px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:all .2s;flex-shrink:0;
+}
+.icon-btn:hover{background:var(--terra);color:#fff;border-color:var(--terra)}
+.add-row-btn{
+  width:100%;padding:9px;border:1.5px dashed var(--border);border-radius:8px;
+  background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;
+  color:var(--muted);cursor:pointer;transition:all .2s;margin-top:4px;
+}
+.add-row-btn:hover{border-color:var(--terra);color:var(--terra);background:rgba(196,87,42,.05)}
+
+.f-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
+
+/* ══════════════════ TOAST ══════════════════ */
+.toast{
+  position:fixed;bottom:28px;right:28px;
+  background:var(--ink);color:var(--cream);
+  padding:13px 22px;border-radius:10px;font-size:14px;font-weight:500;
+  z-index:999;opacity:0;transform:translateY(12px);transition:all .3s;
+  box-shadow:0 8px 32px rgba(0,0,0,.2);max-width:320px;
+}
+.toast.show{opacity:1;transform:none}
+.toast.ok{border-left:4px solid var(--olive-lt)}
+.toast.err{border-left:4px solid var(--terra)}
+
+/* ══════════════════ LOADING ══════════════════ */
+.loading{text-align:center;padding:60px;color:var(--muted)}
+.spinner{
+  width:36px;height:36px;border:3px solid var(--border);
+  border-top-color:var(--terra);border-radius:50%;
+  animation:spin .7s linear infinite;margin:0 auto 16px;
+}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+.card{animation:fadeUp .35s ease both}
+.card:nth-child(2){animation-delay:.05s}
+.card:nth-child(3){animation-delay:.1s}
+.card:nth-child(4){animation-delay:.15s}
+.card:nth-child(5){animation-delay:.2s}
+.card:nth-child(6){animation-delay:.25s}
+
+@media(max-width:768px){
+  header{padding:0 20px}
+  .hero{padding:52px 20px 72px}
+  .filter-bar,.stats-bar{padding:12px 20px}
+  .main{padding:28px 20px 60px}
+  .f-grid{grid-template-columns:1fr}
+  .ing-grid{grid-template-columns:1fr}
+  .modal-body{padding:18px 20px 28px}
+  .form-wrap{padding:20px}
+  .m-title{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="logo">Dish<span>craft</span></div>
+  <div class="head-right">
+    <button class="btn btn-ghost" onclick="openAdd()">＋ Add Recipe</button>
+    <button class="btn btn-primary" onclick="openIng()">🔍 By Ingredients</button>
+  </div>
+</header>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-badge">✦ Recipe Finder</div>
+  <h1>Cook Something <em>Delicious</em><br>Tonight</h1>
+  <p>Search by name, filter by cuisine, or tell us what ingredients you have and we'll find the perfect recipe.</p>
+  <div class="search-wrap">
+    <div class="search-box">
+      <input type="text" id="mainSearch" placeholder="Search recipes, cuisines, ingredients…" oninput="debSearch()">
+      <button onclick="doSearch()">Search</button>
+    </div>
+    <div class="ing-tags" id="ingTags"></div>
+  </div>
+</section>
+
+<!-- ══ STATS BAR ══ -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat">Loading…</div>
+</div>
+
+<!-- ══ FILTER BAR ══ -->
+<div class="filter-bar">
+  <span class="filter-label">Category</span>
+  <div class="chips" id="catChips">
+    <button class="chip on" data-cat="All" onclick="setFilter('cat',this,'All')">All</button>
+  </div>
+  <div class="divider"></div>
+  <span class="filter-label">Cuisine</span>
+  <div class="chips" id="cuisChips">
+    <button class="chip on" data-cuis="All" onclick="setFilter('cuis',this,'All')">All</button>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <div class="grid-header">
+    <h2 class="grid-title" id="gridTitle">All Recipes</h2>
+    <span class="grid-count" id="gridCount"></span>
+  </div>
+  <div class="recipe-grid" id="recipeGrid">
+    <div class="loading"><div class="spinner"></div>Loading recipes…</div>
+  </div>
+</main>
+
+<!-- ══ RECIPE DETAIL MODAL ══ -->
+<div class="overlay" id="detailOverlay" onclick="closeDetail(event)">
+  <div class="modal" id="detailModal">
+    <div class="modal-hero" id="detailEmoji">
+      <button class="modal-close" onclick="closeOverlay('detailOverlay')">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- ══ ADD RECIPE MODAL ══ -->
+<div class="overlay" id="addOverlay" onclick="closeDetail(event)">
+  <div class="modal">
+    <div class="form-wrap">
+      <h2>🍳 Add New Recipe</h2>
+      <div class="f-grid">
+        <div class="fg full">
+          <label class="flabel">Recipe Title *</label>
+          <input class="finput" id="fTitle" placeholder="e.g. Mango Lassi">
+        </div>
+        <div class="fg full">
+          <label class="flabel">Description</label>
+          <textarea class="ftarea" id="fDesc" placeholder="A short description of the dish…"></textarea>
+        </div>
+        <div class="fg">
+          <label class="flabel">Category</label>
+          <select class="fselect" id="fCat">
+            <option>Breakfast</option><option>Main Course</option><option>Snack</option>
+            <option>Salad</option><option>Soup</option><option>Dessert</option>
+            <option>Drink</option><option>Other</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="flabel">Cuisine</label>
+          <input class="finput" id="fCuis" placeholder="e.g. Indian, Italian…">
+        </div>
+        <div class="fg">
+          <label class="flabel">Prep Time (min)</label>
+          <input class="finput" type="number" id="fPrep" value="15" min="0">
+        </div>
+        <div class="fg">
+          <label class="flabel">Cook Time (min)</label>
+          <input class="finput" type="number" id="fCook" value="30" min="0">
+        </div>
+        <div class="fg">
+          <label class="flabel">Servings</label>
+          <input class="finput" type="number" id="fServ" value="4" min="1">
+        </div>
+        <div class="fg">
+          <label class="flabel">Difficulty</label>
+          <select class="fselect" id="fDiff">
+            <option>Easy</option><option selected>Medium</option><option>Hard</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="flabel">Emoji Icon</label>
+          <input class="finput" id="fEmoji" value="🍽️" maxlength="4">
+        </div>
+        <div class="fg full">
+          <label class="flabel">Ingredients</label>
+          <div id="ingRows"></div>
+          <button class="add-row-btn" onclick="addIngRow()">＋ Add Ingredient</button>
+        </div>
+        <div class="fg full">
+          <label class="flabel">Steps</label>
+          <div id="stepRows"></div>
+          <button class="add-row-btn" onclick="addStepRow()">＋ Add Step</button>
+        </div>
+      </div>
+      <div class="f-actions">
+        <button class="btn btn-ghost" style="color:var(--muted);border-color:var(--border)" onclick="closeOverlay('addOverlay')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitRecipe()">Save Recipe</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ INGREDIENT SEARCH MODAL ══ -->
+<div class="overlay" id="ingOverlay" onclick="closeDetail(event)">
+  <div class="modal">
+    <div class="form-wrap">
+      <button class="modal-close" style="position:static;margin-left:auto;display:block;margin-bottom:16px" onclick="closeOverlay('ingOverlay')">✕</button>
+      <h2>🥕 What's in Your Kitchen?</h2>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:18px">Add ingredients you have and we'll find matching recipes.</p>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <input class="finput" id="ingInput" placeholder="e.g. chicken, garlic, tomatoes…" style="flex:1" onkeydown="if(event.key==='Enter')addIng()">
+        <button class="btn btn-primary" onclick="addIng()">Add</button>
+      </div>
+      <div class="ing-tags" id="modalIngTags"></div>
+      <div class="f-actions">
+        <button class="btn btn-ghost" style="color:var(--muted);border-color:var(--border)" onclick="closeOverlay('ingOverlay')">Cancel</button>
+        <button class="btn btn-primary" onclick="searchByIng()">Find Recipes →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';   // same-origin
+let activeIngredients = [];
+let activeCat = 'All', activeCuis = 'All';
+let debTimer;
+
+// ── Utilities ───────────────────────────────────────────────────────────────
+function toast(msg, type='ok'){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  setTimeout(()=>{ t.className='toast' }, 3200);
+}
+
+function $(id){ return document.getElementById(id) }
+
+function closeOverlay(id){
+  $(id).classList.remove('open');
+}
+
+function closeDetail(e){
+  if(e.target.classList.contains('overlay')) e.target.classList.remove('open');
+}
+
+function debSearch(){
+  clearTimeout(debTimer);
+  debTimer = setTimeout(doSearch, 380);
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────
+async function loadStats(){
+  try{
+    const r = await fetch(`${API}/api/stats`);
+    const d = await r.json();
+    $('statsBar').innerHTML = `
+      <div class="stat">📚 <b>${d.total_recipes}</b> Recipes</div>
+      <div class="stat">🏷️ <b>${d.categories}</b> Categories</div>
+      <div class="stat">🌿 <b>${d.ingredients}</b> Ingredients tracked</div>
+      <div class="stat" style="margin-left:auto;color:var(--olive-lt);font-weight:600">Powered by SQLite</div>
+    `;
+  }catch(e){}
+}
+
+// ── Filters ────────────────────────────────────────────────────────────────
+async function loadFilters(){
+  const [cRes, iRes] = await Promise.all([
+    fetch(`${API}/api/categories`), fetch(`${API}/api/cuisines`)
+  ]);
+  const cats  = (await cRes.json()).categories;
+  const cuis  = (await iRes.json()).cuisines;
+
+  const cc = $('catChips');
+  cats.forEach(c=>{
+    const b = document.createElement('button');
+    b.className='chip'; b.textContent=c;
+    b.setAttribute('data-cat',c);
+    b.onclick=()=>setFilter('cat',b,c);
+    cc.appendChild(b);
+  });
+
+  const ci = $('cuisChips');
+  cuis.forEach(c=>{
+    const b = document.createElement('button');
+    b.className='chip'; b.textContent=c;
+    b.setAttribute('data-cuis',c);
+    b.onclick=()=>setFilter('cuis',b,c);
+    ci.appendChild(b);
+  });
+}
+
+function setFilter(type, btn, val){
+  if(type==='cat'){
+    activeCat = val;
+    document.querySelectorAll('[data-cat]').forEach(b=>b.classList.remove('on'));
+  } else {
+    activeCuis = val;
+    document.querySelectorAll('[data-cuis]').forEach(b=>b.classList.remove('on'));
+  }
+  btn.classList.add('on');
+  doSearch();
+}
+
+// ── Search ─────────────────────────────────────────────────────────────────
+async function doSearch(){
+  const q = $('mainSearch').value.trim();
+  const grid = $('recipeGrid');
+  grid.innerHTML = '<div class="loading"><div class="spinner"></div>Finding recipes…</div>';
+
+  const params = new URLSearchParams();
+  if(q) params.set('q', q);
+  if(activeIngredients.length) params.set('ingredients', activeIngredients.join(','));
+  if(activeCat !== 'All') params.set('category', activeCat);
+  if(activeCuis !== 'All') params.set('cuisine', activeCuis);
+
+  try{
+    const r = await fetch(`${API}/api/recipes?${params}`);
+    const d = await r.json();
+    renderGrid(d.recipes);
+    $('gridCount').textContent = `${d.count} recipe${d.count!==1?'s':''}`;
+
+    const hasFilter = q || activeIngredients.length || activeCat!=='All' || activeCuis!=='All';
+    $('gridTitle').textContent = hasFilter ? 'Search Results' : 'All Recipes';
+  }catch(e){
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><h3>Connection Error</h3><p>Make sure the server is running on port 8080.</p></div>`;
+  }
+}
+
+function renderGrid(recipes){
+  const grid = $('recipeGrid');
+  if(!recipes.length){
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <div class="empty-icon">🍽️</div>
+      <h3>No recipes found</h3>
+      <p>Try different ingredients or search terms, or add your own recipe!</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = recipes.map((r,i) => {
+    const total = r.total_ingredients || 0;
+    const matched = r.matched_count || 0;
+    const matchPct = total > 0 && matched > 0 ? Math.round(matched/total*100) : 0;
+    const matchBadge = matchPct > 0
+      ? `<div class="match-badge">${matched}/${total} match</div>` : '';
+
+    const ings = (r.ingredients||[]).slice(0,5).map(ing=>{
+      const isHit = activeIngredients.some(a=>
+        a.toLowerCase()===ing.name.toLowerCase()||
+        ing.name.toLowerCase().includes(a.toLowerCase())||
+        a.toLowerCase().includes(ing.name.toLowerCase())
+      );
+      return `<span class="pill${isHit?' hit':''}">${ing.name}</span>`;
+    }).join('');
+    const more = (r.ingredients||[]).length > 5
+      ? `<span class="pill">+${r.ingredients.length-5}</span>` : '';
+
+    return `<div class="card" style="animation-delay:${i*.04}s" onclick="openDetail(${r.id})">
+      <div class="card-thumb">
+        <div class="card-emoji">${r.emoji||'🍽️'}</div>
+        <div class="cat-badge">${r.category}</div>
+        ${matchBadge}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${r.title}</div>
+        <div class="card-desc">${r.description||''}</div>
+        <div class="card-meta">
+          <span class="meta">⏱ ${(r.prep_time||0)+(r.cook_time||0)} min</span>
+          <span class="meta">👤 ${r.servings||2} servings</span>
+          <span class="meta">📊 ${r.difficulty||'Medium'}</span>
+          <span class="meta">🌍 ${r.cuisine||'International'}</span>
+        </div>
+        <div class="pills">${ings}${more}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Detail Modal ────────────────────────────────────────────────────────────
+async function openDetail(id){
+  $('detailEmoji').innerHTML = `<button class="modal-close" onclick="closeOverlay('detailOverlay')">✕</button><div class="spinner" style="border-top-color:var(--terra)"></div>`;
+  $('detailBody').innerHTML = '';
+  $('detailOverlay').classList.add('open');
+
+  const r = await fetch(`${API}/api/recipes/${id}`);
+  const d = await r.json();
+
+  $('detailEmoji').innerHTML = `
+    <button class="modal-close" onclick="closeOverlay('detailOverlay')">✕</button>
+    <span style="font-size:90px;line-height:1">${d.emoji||'🍽️'}</span>
+  `;
+
+  const ings = (d.ingredients||[]).map(ing=>{
+    const hit = activeIngredients.some(a=>
+      a.toLowerCase()===ing.name.toLowerCase()||
+      ing.name.toLowerCase().includes(a.toLowerCase())
+    );
+    return `<div class="ing-row${hit?' hit':''}">
+      ${ing.name}<b>${ing.quantity||''}</b>
+    </div>`;
+  }).join('');
+
+  const steps = (d.steps||[]).map((s,i)=>`
+    <li class="step">
+      <div class="step-n">${i+1}</div>
+      <div class="step-t">${s}</div>
+    </li>`).join('');
+
+  $('detailBody').innerHTML = `
+    <div class="m-cuisine">${d.cuisine} · ${d.category}</div>
+    <div class="m-title">${d.title}</div>
+    <div class="m-desc">${d.description||''}</div>
+    <div class="m-meta">
+      <div class="m-meta-item"><span class="v">${d.prep_time||0}</span><span class="k">Prep min</span></div>
+      <div class="m-meta-item"><span class="v">${d.cook_time||0}</span><span class="k">Cook min</span></div>
+      <div class="m-meta-item"><span class="v">${(d.prep_time||0)+(d.cook_time||0)}</span><span class="k">Total min</span></div>
+      <div class="m-meta-item"><span class="v">${d.servings||2}</span><span class="k">Servings</span></div>
+      <div class="m-meta-item"><span class="v">${d.difficulty||'—'}</span><span class="k">Level</span></div>
+    </div>
+    <div class="m-section">🌿 Ingredients</div>
+    <div class="ing-grid">${ings}</div>
+    <div class="m-section">👨‍🍳 Instructions</div>
+    <ol class="steps-list">${steps}</ol>
+    <div class="m-actions">
+      <button class="btn btn-danger" onclick="deleteRecipe(${d.id})">🗑 Delete Recipe</button>
+    </div>
+  `;
+}
+
+async function deleteRecipe(id){
+  if(!confirm('Delete this recipe?')) return;
+  const r = await fetch(`${API}/api/recipes/${id}`, {method:'DELETE'});
+  const d = await r.json();
+  if(d.success){
+    closeOverlay('detailOverlay');
+    toast('Recipe deleted','ok');
+    doSearch(); loadStats();
+  } else {
+    toast('Delete failed','err');
+  }
+}
+
+// ── Add Recipe ───────────────────────────────────────────────────────────────
+let ingRowCount = 0, stepRowCount = 0;
+
+function openAdd(){
+  // Reset
+  ['fTitle','fDesc','fCuis'].forEach(i=>$(i).value='');
+  $('fPrep').value=15; $('fCook').value=30; $('fServ').value=4;
+  $('fEmoji').value='🍽️';
+  $('ingRows').innerHTML=''; $('stepRows').innerHTML='';
+  ingRowCount=0; stepRowCount=0;
+  addIngRow(); addIngRow(); addIngRow();
+  addStepRow(); addStepRow();
+  $('addOverlay').classList.add('open');
+}
+
+function addIngRow(){
+  const d = document.createElement('div');
+  d.className='dyn-row'; d.id=`ir-${ingRowCount}`;
+  d.innerHTML=`
+    <input class="finput" placeholder="Ingredient name" id="in-${ingRowCount}">
+    <input class="finput qty" placeholder="Qty (e.g. 200g)" id="iq-${ingRowCount}">
+    <button class="icon-btn" onclick="this.parentElement.remove()">✕</button>`;
+  $('ingRows').appendChild(d);
+  ingRowCount++;
+}
+
+function addStepRow(){
+  const d = document.createElement('div');
+  d.className='dyn-row'; d.id=`sr-${stepRowCount}`;
+  d.innerHTML=`
+    <input class="finput" placeholder="Step ${stepRowCount+1}: describe what to do…" id="st-${stepRowCount}">
+    <button class="icon-btn" onclick="this.parentElement.remove()">✕</button>`;
+  $('stepRows').appendChild(d);
+  stepRowCount++;
+}
+
+async function submitRecipe(){
+  const title = $('fTitle').value.trim();
+  if(!title){ toast('Please enter a recipe title','err'); return; }
+
+  const ings = [], steps = [];
+  document.querySelectorAll('#ingRows .dyn-row').forEach(row=>{
+    const id = row.id.split('-')[1];
+    const n = document.getElementById(`in-${id}`)?.value.trim();
+    const q = document.getElementById(`iq-${id}`)?.value.trim();
+    if(n) ings.push({name:n, quantity:q||''});
+  });
+  document.querySelectorAll('#stepRows .dyn-row').forEach(row=>{
+    const id = row.id.split('-')[1];
+    const s = document.getElementById(`st-${id}`)?.value.trim();
+    if(s) steps.push(s);
+  });
+
+  const body = {
+    title, description: $('fDesc').value.trim(),
+    category: $('fCat').value, cuisine: $('fCuis').value||'International',
+    prep_time: parseInt($('fPrep').value)||0, cook_time: parseInt($('fCook').value)||0,
+    servings: parseInt($('fServ').value)||2, difficulty: $('fDiff').value,
+    emoji: $('fEmoji').value||'🍽️', ingredients: ings, steps
+  };
+
+  try{
+    const r = await fetch(`${API}/api/recipes`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    if(d.success){
+      closeOverlay('addOverlay');
+      toast('✅ Recipe saved!','ok');
+      doSearch(); loadStats(); loadFilters();
+    } else {
+      toast(d.error||'Failed to save','err');
+    }
+  }catch(e){ toast('Server error','err'); }
+}
+
+// ── Ingredient Search ─────────────────────────────────────────────────────
+function openIng(){
+  renderModalTags();
+  $('ingInput').value='';
+  $('ingOverlay').classList.add('open');
+}
+
+function addIng(){
+  const v = $('ingInput').value.trim();
+  if(!v) return;
+  v.split(',').forEach(s=>{
+    const t = s.trim();
+    if(t && !activeIngredients.includes(t)) activeIngredients.push(t);
+  });
+  $('ingInput').value='';
+  renderAllTags();
+}
+
+function removeIng(ing){
+  activeIngredients = activeIngredients.filter(i=>i!==ing);
+  renderAllTags();
+}
+
+function renderAllTags(){
+  renderHeroTags(); renderModalTags();
+}
+
+function renderHeroTags(){
+  $('ingTags').innerHTML = activeIngredients.map(i=>
+    `<div class="i-tag">${i}<button onclick="removeIng('${i}')">×</button></div>`
+  ).join('');
+}
+
+function renderModalTags(){
+  $('modalIngTags').innerHTML = activeIngredients.map(i=>
+    `<div class="i-tag">${i}<button onclick="removeIng('${i}')">×</button></div>`
+  ).join('');
+}
+
+function searchByIng(){
+  closeOverlay('ingOverlay');
+  doSearch();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+(async()=>{
+  await Promise.all([loadStats(), loadFilters()]);
+  doSearch();
+  $('mainSearch').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); });
+})();
+</script>
+</body>
+</html>
